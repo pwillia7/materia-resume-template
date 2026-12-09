@@ -1,0 +1,867 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #000;
+  scrollbar-color: var(--mako-border-mid) #000;
+}
+
+body {
+  --title-h: 41px;
+  --gap: 12px;
+  margin: 0;
+  min-height: 100dvh;
+  --mako-font-size: 26px;
+  --mako-line-height: 1;
+  --mako-ink-muted: #a9abc6;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, var(--mako-ink-label) 70%, transparent);
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  color: var(--mako-ink-label-hi);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mako-ink-yellow);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 10;
+  padding: 8px 12px;
+  background: var(--mako-win-tl);
+  border: 2px solid var(--mako-border-light);
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+/* ---------- Shell: FF7 main menu layout ---------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--gap);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  align-items: start;
+}
+
+.shell-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.shell-side {
+  margin-top: calc(var(--title-h) + var(--gap));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+/* Desktop is one fixed screen like the game: only the content window scrolls. */
+@media (min-width: 901px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .shell {
+    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .shell {
+    padding-left: 64px;
+  }
+
+  /* The scroll area clips sideways too; this gutter keeps the hand on left-column
+     items in view. */
+  .shell-main {
+    margin-left: -44px;
+    padding-left: 44px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mako-border-mid) transparent;
+    padding-right: 6px;
+    padding-bottom: 4px;
+  }
+
+  .shell-main:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .page-title {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex-shrink: 0;
+    box-shadow: 0 calc(-1 * var(--gap)) 0 var(--gap) var(--mako-ground);
+    background: var(--mako-ground);
+  }
+
+}
+
+.menu-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menu-link[data-current] {
+  background: #ffffff0f;
+}
+
+.menu-link:focus-visible {
+  outline: none;
+}
+
+.menu-link[data-current]::before {
+  opacity: 1;
+}
+
+.menu-nav:focus-within .menu-link[data-current]:not(:focus-visible)::before,
+.menu-nav:hover .menu-link[data-current]:not(:hover)::before {
+  opacity: 0;
+}
+
+.menu-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-decoration: none;
+  font-size: 30px;
+}
+
+.menu-link[aria-current='page'] {
+  color: var(--mako-ink-yellow);
+}
+
+.menu-hint {
+  font-family: var(--mako-font-pixel);
+  font-size: 11px;
+  color: var(--mako-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.counter-list {
+  display: grid;
+  gap: 10px;
+}
+
+.counter-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.audio-toggles {
+  display: grid;
+  gap: 8px;
+}
+
+.audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.side-location {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- Page chrome ---------- */
+
+.page-title {
+  display: flex;
+  gap: var(--gap);
+  align-items: stretch;
+  height: var(--title-h);
+}
+
+.page-badge {
+  font-size: 30px;
+}
+
+.page-help {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.page-help > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.section-label {
+  margin-bottom: 14px;
+}
+
+
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  line-height: 1.05;
+}
+
+.bullets li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.bullets li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.32em;
+  width: 9px;
+  height: 9px;
+  background: var(--mako-ink-label);
+  box-shadow: 2px 2px 0 #000;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px 24px;
+}
+
+.controls > div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.controls dt {
+  min-width: 96px;
+  color: var(--mako-ink-yellow);
+}
+
+.fine-print {
+  font-size: 20px;
+}
+
+/* ---------- Status ---------- */
+
+.status-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  align-items: center;
+}
+
+.status-hero .mako-portrait {
+  width: 94px;
+}
+
+.status-role {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 220px;
+  flex: 1;
+}
+
+.mako-character .mako-gauge--thin {
+  margin-top: 5px;
+}
+
+.mako-character .mako-gauge--thin + .mako-gauge--thin {
+  margin-top: 11px;
+}
+
+.status-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 4px 48px;
+}
+
+.hero-stats .mako-stat-row {
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.status-title {
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 0.95;
+}
+
+
+
+/* ---------- Status ---------- */
+
+.typed-dialog {
+  display: grid;
+}
+
+.typed-dialog > * {
+  grid-area: 1 / 1;
+}
+
+.typed-dialog-sizer {
+  visibility: hidden;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--gap);
+  align-items: stretch;
+}
+
+.status-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.status-latest {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.latest-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+
+.latest-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 28px;
+  line-height: 0.95;
+}
+
+.latest-desc {
+  font-size: 22px;
+  line-height: 1.05;
+}
+
+.latest-date {
+  color: var(--mako-ink-muted);
+}
+
+.latest-more {
+  margin-top: auto;
+  padding-top: 6px;
+  align-self: flex-start;
+  font-size: 22px;
+}
+
+/* ---------- Equip ---------- */
+
+.equip-link {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  text-decoration: none;
+}
+
+.equip-years {
+  font-size: 22px;
+}
+
+.job {
+  scroll-margin-top: 16px;
+}
+
+/* ---------- Cursor in the page: the game's pointing hand, never a box ---------- */
+
+/* Focus that lands on a container (the page itself on Materia, a job after an Equip
+   jump) has nothing to point at, so it shows nothing. */
+.shell-main:focus,
+.shell-main [tabindex="-1"]:focus,
+.shell-main a[href]:focus-visible,
+.mako-list-item:focus-visible,
+.shell-main .mako-switch:focus-visible,
+.shell-main .mako-radio:focus-visible,
+.shell-main .mako-slider-thumb:has(:focus-visible) {
+  outline: none;
+}
+
+.shell-main a[href]:not(.mako-list-item):focus-visible,
+.shell-main .mako-switch:focus-visible,
+.shell-main .mako-slider:has(:focus-visible) {
+  position: relative;
+}
+
+.shell-main a[href]:not(.mako-list-item):focus-visible::before,
+.shell-main .mako-switch:focus-visible::before,
+.shell-main .mako-slider:has(:focus-visible)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -44px;
+  z-index: 4;
+  width: 44px;
+  height: 28px;
+  margin-top: -14px;
+  background: var(--mako-cursor-url) no-repeat center / contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 3px 1px #000000d9);
+  pointer-events: none;
+  animation: 0.8s steps(2, end) infinite mako-cursor-bob;
+}
+
+/* Radios already draw a hand on the chosen option. While the cursor is in the group the
+   hand follows the cursor instead, and the chosen option keeps its bright text. */
+.shell-main .mako-radio-group:has(.mako-radio:focus-visible) .mako-radio-indicator {
+  opacity: 0;
+}
+
+.shell-main .mako-radio:focus-visible {
+  background: var(--mako-cursor-url) no-repeat center / contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 3px 1px #000000d9);
+  animation: 0.8s steps(2, end) infinite mako-cursor-bob;
+}
+
+/* While the cursor is in the page, the menu hand stays put but dims, as in the game. */
+.shell:has(.shell-main :focus-visible) .menu-link[data-current]::before {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-main :focus-visible::before,
+  .shell-main .mako-radio:focus-visible {
+    animation: none;
+  }
+}
+
+/* Keep the cursor clear of the sticky page title when it scrolls an item into view. */
+@media (min-width: 901px) {
+  .shell-main :focus,
+  .job {
+    scroll-margin-top: calc(var(--title-h) + var(--gap) * 2);
+    scroll-margin-bottom: var(--gap);
+  }
+}
+
+.equip-extra {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.equip-extra > :only-child {
+  grid-column: 1 / -1;
+}
+
+.education + .education {
+  margin-top: 18px;
+}
+
+.job-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.job-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.job-role {
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 0.95;
+}
+
+.job-company {
+  margin-top: 6px;
+}
+
+.job-blurb {
+  margin-bottom: 12px;
+  line-height: 1.05;
+}
+
+/* ---------- Materia ---------- */
+
+.materia-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 12px;
+}
+
+.materia-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.materia-desc {
+  font-size: 20px;
+  margin-left: auto;
+}
+
+.materia-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.materia-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.materia-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.orb-stars {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.orb-dim {
+  opacity: 0.22;
+  filter: grayscale(0.8);
+}
+
+/* ---------- Items ---------- */
+
+.items-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-weight: 400;
+}
+
+.item-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 20px 32px;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.item-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 400;
+  font-size: 28px;
+}
+
+.item-desc {
+  line-height: 1.05;
+  font-size: 22px;
+}
+
+.item-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 20px;
+}
+
+.item-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mako-ink-yellow);
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+/* ---------- Journal ---------- */
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-title {
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 0.95;
+}
+
+.post-summary {
+  font-size: 21px;
+  line-height: 1.05;
+}
+
+.post-more {
+  margin-top: 20px;
+}
+
+/* ---------- Config ---------- */
+
+.config-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.config-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 16px 52px; /* room for the cursor hand between label and control */
+  align-items: start;
+}
+
+.config-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 420px;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px 16px;
+}
+
+.theme-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 2px solid var(--mako-border-light);
+  border-radius: 3px;
+}
+
+[data-swatch='classic'] { background: linear-gradient(153deg, #0000b0, #000020); }
+[data-swatch='mako'] { background: linear-gradient(153deg, #007458, #001812); }
+[data-swatch='crimson'] { background: linear-gradient(153deg, #941628, #20040a); }
+[data-swatch='amethyst'] { background: linear-gradient(153deg, #5c1c94, #120424); }
+[data-swatch='midnight'] { background: linear-gradient(153deg, #242636, #06070c); }
+[data-swatch='gold'] { background: linear-gradient(153deg, #8a6410, #1e1402); }
+
+/* ---------- Save ---------- */
+
+.save-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.save-link {
+  display: grid;
+  grid-template-columns: 110px 220px 1fr;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.save-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.save-value {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  body {
+    --mako-font-size: 22px;
+  }
+
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 10px 32px;
+  }
+
+  .shell-side {
+    position: static;
+    margin-top: 0;
+    order: -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .counter-list > div {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+
+  .play-clock {
+    font-size: 11px;
+  }
+
+  .side-location {
+    display: none;
+  }
+
+  .side-menu {
+    grid-column: 1 / -1;
+  }
+
+  .menu-toolbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+
+  .menu-link {
+    font-size: 24px;
+    width: auto;
+  }
+
+  .menu-hint {
+    display: none;
+  }
+
+  .menu-link::before {
+    display: none;
+  }
+
+  .side-menu {
+    padding-left: 12px;
+  }
+
+  .hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .status-grid,
+  .equip-extra {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .equip-link {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .equip-years {
+    grid-column: 2;
+  }
+
+  .config-row {
+    grid-template-columns: 1fr;
+  }
+
+  .save-link {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 560px) {
+  .status-hero .mako-character {
+    grid-template-columns: 80px 1fr;
+  }
+
+  .status-hero .mako-character > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
