@@ -127,11 +127,29 @@ function focusMenu() {
   )?.focus();
 }
 
+/** The Music and Sound switches in the side panel, top to bottom. */
+function audioSwitches() {
+  return [
+    ...document.querySelectorAll<HTMLElement>(
+      '.side-audio [role="switch"]:not(:disabled)',
+    ),
+  ];
+}
+
+/** Into the page at the first item below its title, or onto the page itself. */
+function enterContent(main: HTMLElement) {
+  const first = nearest(viewTop(main), contentItems(main), "down");
+  if (first) moveTo(first);
+  else main.focus({ preventScroll: true });
+}
+
 /**
- * Keyboard control inside the page content: arrows move the cursor between links and
- * controls by where they sit on screen, Enter selects, and the arrow toward the menu
- * returns to it. Runs in the capture phase so it can take arrow keys from widgets that
- * would otherwise act on them as soon as the cursor arrives (the theme radios).
+ * Keyboard control outside the menu: arrows move the cursor between the page content's
+ * links and controls by where they sit on screen, and to the side panel's Music and
+ * Sound switches; Enter selects, and flips a switch; the arrow toward the menu returns
+ * to it. Runs in the capture phase so it can take arrow keys from widgets that would
+ * otherwise act on them as soon as the cursor arrives (the theme radios), and Enter
+ * from the switches, which keep it for form submission.
  */
 export function ContentKeys({ wide }: { wide: boolean }) {
   const { play } = useSound();
@@ -151,15 +169,53 @@ export function ContentKeys({ wide }: { wide: boolean }) {
       const active = document.activeElement as HTMLElement | null;
       if (!main || !active) return;
       const direction = DIRECTIONS[event.key];
+      const take = () => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
+
+      // Enter flips a switch, as it selects everything else. ui-sdk's switch
+      // keeps Enter for submitting a form, so on its own only Space toggles it.
+      if (event.key === "Enter" && active.getAttribute("role") === "switch") {
+        take();
+        if (!event.repeat) {
+          active.click();
+          play("confirm");
+        }
+        return;
+      }
+
+      // The side panel's switches sit under the menu on desktop, and between
+      // the menu and the page on phones: the arrows follow that layout.
+      const switches = audioSwitches();
+      const at = switches.indexOf(active);
+      if (at >= 0) {
+        if (!direction) return;
+        take();
+        if (direction === "up") {
+          if (at > 0) moveTo(switches[at - 1]);
+          else if (wide) [...(nav?.querySelectorAll<HTMLElement>(".menu-link") ?? [])].at(-1)?.focus();
+          else focusMenu();
+        } else if (direction === "down") {
+          if (at < switches.length - 1) moveTo(switches[at + 1]);
+          else if (!wide) enterContent(main);
+        } else if (wide && direction === "left") {
+          enterContent(main);
+        }
+        return;
+      }
 
       // From the menu into the page: the arrow that points at the content.
       if (nav?.contains(active)) {
-        if (direction === (wide ? "left" : "down")) {
-          event.preventDefault();
-          event.stopPropagation();
-          const first = nearest(viewTop(main), contentItems(main), "down");
-          if (first) moveTo(first);
-          else main.focus({ preventScroll: true });
+        const links = [...nav.querySelectorAll<HTMLElement>(".menu-link")];
+        const last = active === links.at(-1);
+        if (direction === "down" && switches.length && (!wide || last)) {
+          // Below the menu: the last item on desktop, the whole row on phones.
+          take();
+          moveTo(switches[0]);
+        } else if (direction === (wide ? "left" : "down")) {
+          take();
+          enterContent(main);
         }
         return;
       }
@@ -217,7 +273,11 @@ export function ContentKeys({ wide }: { wide: boolean }) {
       if (next && tooFar(next, main, wide, direction))
         scrollPage(main, wide, direction === "down" ? 1 : -1);
       else if (next) moveTo(next);
-      else if (direction === (wide ? "right" : "up")) focusMenu();
+      else if (direction === (wide ? "right" : "up")) {
+        // On phones the switches sit between the page and the menu.
+        if (!wide && switches.length) moveTo(switches[switches.length - 1]);
+        else focusMenu();
+      }
       else if (direction === "up" || direction === "down")
         scrollPage(main, wide, direction === "down" ? 1 : -1);
     };

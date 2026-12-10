@@ -435,6 +435,7 @@ a:hover {
 .shell-main a[href]:focus-visible,
 .mako-list-item:focus-visible,
 .shell-main .mako-switch:focus-visible,
+.side-audio .mako-switch:focus-visible,
 .shell-main .mako-radio:focus-visible,
 .shell-main .mako-slider-thumb:has(:focus-visible) {
   outline: none;
@@ -442,12 +443,14 @@ a:hover {
 
 .shell-main a[href]:not(.mako-list-item):focus-visible,
 .shell-main .mako-switch:focus-visible,
+.side-audio .mako-switch:focus-visible,
 .shell-main .mako-slider:has(:focus-visible) {
   position: relative;
 }
 
 .shell-main a[href]:not(.mako-list-item):focus-visible::before,
 .shell-main .mako-switch:focus-visible::before,
+.side-audio .mako-switch:focus-visible::before,
 .shell-main .mako-slider:has(:focus-visible)::before {
   content: "";
   position: absolute;
@@ -477,13 +480,15 @@ a:hover {
   animation: 0.8s steps(2, end) infinite mako-cursor-bob;
 }
 
-/* While the cursor is in the page, the menu hand stays put but dims, as in the game. */
-.shell:has(.shell-main :focus-visible) .menu-link[data-current]::before {
+/* While the cursor is in the page or on the side panel's switches, the menu hand stays
+   put but dims, as in the game. */
+.shell:has(.shell-main :focus-visible, .side-audio :focus-visible) .menu-link[data-current]::before {
   opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .shell-main :focus-visible::before,
+  .side-audio :focus-visible::before,
   .shell-main .mako-radio:focus-visible {
     animation: none;
   }
@@ -791,6 +796,22 @@ a:hover {
 
   .side-location {
     display: none;
+  }
+
+  /* Half a phone's width leaves no room for the cursor hand between label and switch,
+     so each switch sits under its label, set in by the hand's width. */
+  .audio-toggles {
+    gap: 2px;
+  }
+
+  .audio-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .audio-row .mako-switch {
+    margin-left: 40px;
   }
 
   .side-menu {
